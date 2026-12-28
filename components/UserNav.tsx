@@ -1,47 +1,42 @@
 "use client";
 
 import { createClient } from "@/lib/supabaseClient";
+import { useUser } from "@/lib/useUser";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function UserNav() {
-  const supabase = createClient();
-  const [label, setLabel] = useState("Account");
+  const user = useUser();
   const pathname = usePathname();
+  const [username, setUsername] = useState("");
+  const userId = user?.id;
 
-if (pathname === "/login") {
-  return null;
-}
-
+  // Also reruns on navigation, to pick up a username changed on the profile.
   useEffect(() => {
-    async function loadUser() {
-      const { data } = await supabase.auth.getUser();
+    if (!userId) return;
 
-      if (!data.user) {
-        setLabel("Login");
-        return;
-      }
-
-      const { data: profile } = await supabase
+    async function loadUsername() {
+      const { data } = await createClient()
         .from("profiles")
         .select("username")
-        .eq("id", data.user.id)
-        .single();
-
-      setLabel(profile?.username || data.user.email || "Account");
+        .eq("id", userId)
+        .maybeSingle();
+      setUsername(data?.username ?? "");
     }
 
-    loadUser();
-  }, []);
+    loadUsername();
+  }, [userId, pathname]);
+
+  if (pathname === "/login" || user === undefined) return null;
 
   return (
-    <div className="fixed right-6 top-6 z-50">
+    <div className="fixed right-4 top-4 z-50 md:right-6 md:top-6">
       <Link
-        href="/profile"
-        className="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-blue-300 shadow hover:bg-slate-800"
+        href={user ? "/profile" : "/login"}
+        className="block max-w-56 truncate rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-blue-300 shadow hover:bg-slate-800"
       >
-        {label}
+        {user ? username || user.email || "Account" : "Login"}
       </Link>
     </div>
   );

@@ -1,8 +1,8 @@
-"use client";
+import Link from "next/link";
 
 export default function LaunchButton() {
   return (
-    <button className="launch-btn">
+    <Link href="/discussion" className="launch-btn">
       <svg
         height="24"
         width="24"
@@ -21,6 +21,6 @@ export default function LaunchButton() {
       </svg>
 
       <span>Enter Mission Control</span>
-    </button>
+    </Link>
   );
 }
