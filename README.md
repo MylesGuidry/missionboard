@@ -17,10 +17,11 @@ Built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Supabase**, the 
 
 ### 🚀 Mission Dashboard
 - Browse upcoming launches
-- Search missions instantly
-- Mission countdowns
+- Search, and filter by agency, rocket, or launch site
+- Live countdowns
+- Launch outlook: status, weather odds, agency track record, and webcasts
 - NASA Astronomy Picture of the Day
-- Mission readiness overview
+- No account needed to browse
 - Responsive dashboard layout
 
 ### 📄 Mission Details
@@ -33,10 +34,12 @@ Built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Supabase**, the 
 - Launch site
 - Mission imagery
 - Favorite missions
+- Add to calendar
 
 ### 💬 Mission Discussions
 - Community discussion board
-- Create comments
+- Live updates as people post
+- Create and delete your own comments
 - View mission conversations
 - Comment history
 
@@ -45,6 +48,7 @@ Built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Supabase**, the 
 - Discussion history
 - User statistics
 - Personalized profile page
+- Optional email reminders for favorite missions
 
 ### 🎨 User Experience
 - Modern dark UI
@@ -53,6 +57,20 @@ Built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Supabase**, the 
 - Empty state components
 - Reusable React components
 - Fast page navigation
+
+---
+
+# 📸 Screenshots
+
+These use sample data, not real launches.
+
+| Dashboard | Mission details |
+| --- | --- |
+| ![Dashboard](screenshots/dashboard.png) | ![Mission details](screenshots/mission-details.png) |
+
+| Discussion | Profile |
+| --- | --- |
+| ![Discussion](screenshots/discussion.png) | ![Profile](screenshots/profile.png) |
 
 ---
 
@@ -92,7 +110,7 @@ Built with **Next.js**, **TypeScript**, **Tailwind CSS**, and **Supabase**, the 
 Clone the repository
 
 ```bash
-git clone https://github.com/Thinktank02/missionboard.git
+git clone https://github.com/MylesGuidry/missionboard.git
 ```
 
 Move into the project
@@ -115,6 +133,12 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 NASA_API_KEY=YOUR_NASA_API_KEY
 ```
 
+Set up the database by running
+[`supabase/migrations/20261228000000_schema_and_policies.sql`](supabase/migrations/20261228000000_schema_and_policies.sql)
+in the Supabase SQL editor. It creates the tables and row level security
+policies. On an existing database it keeps your rows but replaces the policies
+on `profiles`, `favorites`, and `comments`.
+
 Start the development server
 
 ```bash
@@ -127,50 +151,41 @@ Open
 http://localhost:3000
 ```
 
+## Email reminders (optional)
+
+A daily Vercel cron job emails people who turned reminders on in their profile
+when a favorite mission launches within a day. It needs a
+[Resend](https://resend.com) account and these variables in Vercel:
+
+```env
+CRON_SECRET=A_LONG_RANDOM_STRING
+RESEND_API_KEY=YOUR_RESEND_API_KEY
+REMINDER_FROM_EMAIL=reminders@your-verified-domain.com
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+```
+
+The service role key bypasses row level security. Never prefix it with
+`NEXT_PUBLIC_` or commit it.
+
 ---
 
 # 📁 Project Structure
 
 ```
 MissionBoard
-│
-├── app
-│   ├── dashboard
-│   ├── discussion
-│   ├── login
-│   ├── mission
-│   ├── profile
-│   ├── loading.tsx
-│   └── layout.tsx
-│
-├── components
-│   ├── FavoriteButton.tsx
-│   ├── LaunchButton.tsx
-│   ├── MissionSearchList.tsx
-│   ├── SpaceLoader.tsx
-│   ├── SpaceLoader.css
-│   └── UserNav.tsx
-│
-├── lib
-│   ├── launches.ts
-│   ├── supabase.ts
-│   └── ...
-│
-├── public
-│
-└── README.md
+├── app                  Pages, plus the calendar and reminder routes
+├── components           Reusable UI
+├── lib                  Launch, NASA, calendar, and Supabase helpers
+├── screenshots
+└── supabase/migrations  Database schema and policies
 ```
 
 ---
 
 # 🎯 Future Improvements
 
-- Live updating countdown timer
-- Mission notifications
-- Advanced search filters
 - User avatars
 - Launch calendar
-- Mobile optimization
 - Additional NASA integrations
 - Mission analytics dashboard
 
