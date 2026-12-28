@@ -66,6 +66,10 @@ export default async function DashboardPage() {
 
 async function Launches({ launches }: { launches: Launch[] }) {
   const next = findNextLaunch(launches) ?? launches[0];
+  // The API keeps finished launches in its upcoming list for a while.
+  const upcoming = launches.filter(
+    (launch) => !/success|failure/i.test(launch.status)
+  );
   const details = (await getLaunch(next.id).catch(() => null)) ?? {
     ...next,
     agencyRecord: null,
@@ -104,7 +108,7 @@ async function Launches({ launches }: { launches: Launch[] }) {
       </div>
 
       <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-        <MissionSearchList launches={launches} />
+        <MissionSearchList launches={upcoming} />
         <LaunchOutlook launch={details} />
       </div>
     </>
